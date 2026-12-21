@@ -1,0 +1,34 @@
+// Convierte un guion en frases con dos versiones por palabra: la que se lee en pantalla y la que se pronuncia.
+const U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const D=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+// «noventa y dos» en una palabra: así la voz no se para en medio del número
+const JUNTO={2:'dós',3:'trés',6:'séis'};
+const CI=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+const apoc=s=>s.replace(/veintiuno$/,'veintiún').replace(/iuno$/,'iún').replace(/uno$/,'un');
+function entero(n){if(n<30)return U[n];if(n<100)return D[n/10|0]+(n%10?'i'+(JUNTO[n%10]||U[n%10]):'');if(n===100)return'cien';if(n<1000)return CI[n/100|0]+(n%100?' '+entero(n%100):'');
+ if(n<1e6){const m=n/1000|0;return(m===1?'mil':apoc(entero(m))+' mil')+(n%1000?' '+entero(n%1000):'')}if(n<1e12){const m=Math.floor(n/1e6);return(m===1?'un millón':apoc(entero(m))+' millones')+(n%1e6?' '+entero(n%1e6):'')}return String(n).split('').map(d=>U[+d]).join(' ')}
+function numero(t){let s=t;if(/^\d{1,3}([.\s\u00a0]\d{3})+(,\d+)?$/.test(s))s=s.replace(/[.\s\u00a0]/g,'');const m=s.match(/^(\d+)(?:[.,](\d+))?$/);if(!m)return null;let r=entero(+m[1]);if(m[2])r+=' coma '+(m[2][0]==='0'||m[2].length>2?m[2].split('').map(d=>U[+d]).join(' '):entero(+m[2]));return r}
+const LET={a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene',ñ:'eñe',o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',w:'doble uve',x:'equis',y:'ye',z:'zeta'};
+const deletrea=s=>[...s.toLowerCase()].map(c=>LET[c]||(/\d/.test(c)?U[+c]:'')).filter(Boolean).join(' ');
+const DIC={hynix:'jáinix',samsung:'sámsung',micron:'máicron',bufferbloat:'báferblout',mac:'mak',vram:'ve ram',xess:'equis e ese ese',ray:'rei',tracing:'tréising',full:'ful',the:'de',us:'as','m.2':'eme punto dos',nvme:'ene ve eme e',sata:'sata',bios:'bios',uefi:'uefi',expo:'expo',gigabytes:'gigabaits',megabytes:'megabaits',byte:'bait',bytes:'baits',einstein:'áinstain',vrm:'ve erre eme',chipset:'chípset','3g':'tres ge','4g':'cuatro ge','5g':'cinco ge','6g':'seis ge','4k':'cuatro ka','8k':'ocho ka',wifi:'uaifai','wi-fi':'uaifai',led:'led',ram:'ram',rom:'rom',sms:'ese eme ese',usb:'u ese be','usb-c':'u ese be ce',hdmi:'hache de eme i',cpu:'ce pe u',gpu:'ge pe u',ssd:'ese ese de',hdd:'hache de de',ia:'i a',pc:'pe ce',tv:'te ve',nasa:'nasa',nvidia:'envidia',iphone:'aifon',ipad:'aipad',bluetooth:'blutuz',router:'rúter',windows:'uindous',google:'gúguel',youtube:'yutub',whatsapp:'guatsap',gigabit:'gigabit',ethernet:'ízernet',gaming:'gueimin',software:'sófgüer',hardware:'járgüer',online:'onlain',vs:'versus',ryzen:'raisen',intel:'íntel',core:'cor','v-cache':'ve cash',blender:'blénder',photoshop:'fótoshop',"baldur's":'báldurs',gate:'gueit','n.º':'número','nº':'número'};
+const UN={'%':'por ciento','€':'euros','$':'dólares','°c':'grados','°':'grados',gb:'gigas',tb:'teras',mb:'megas',kb:'kilobaites','mb/s':'megas por segundo','gb/s':'gigas por segundo',mbps:'megas por segundo',gbps:'gigas por segundo',ghz:'gigahercios',mhz:'megahercios',hz:'hercios',w:'vatios',kw:'kilovatios',kwh:'kilovatios hora',v:'voltios',mah:'miliamperios hora',km:'kilómetros','km/h':'kilómetros por hora',m:'metros',cm:'centímetros',mm:'milímetros',nm:'nanómetros',kg:'kilos',g:'gramos',ms:'milisegundos',s:'segundos',fps:'efe pe ese'};
+function hablar(tok,dic,sig){const pre=tok.match(/^[¿¡("«]*/)[0],post=tok.match(/[.,:;?!)"»…]*$/)[0];let w=tok.slice(pre.length,tok.length-post.length||undefined);const k=w.toLowerCase();let r;
+ if(dic[k])r=dic[k];else if(/^[BCDFGHJKLMNPQRSTVWXZ]$/.test(w))r=w==='V'?'ve':LET[k];else if(w==='Ti')r='te i';else if(/^(10|16|20|30|40|50|90)(50|60|70|80|90)$/.test(w)&&w!=='1080')r=entero(+w.slice(0,2))+' '+entero(+w.slice(2));else if(/^wi-?fi$/.test(k)&&dic.__es)r='güifi';else if(DIC[k])r=DIC[k];else if(UN[k]&&sig.antesNumero&&(k.length>1||/[%€$°wvms]/.test(k)))r=UN[k];
+ else{const n=numero(w);let m;if(n!==null)r=sig.sigueSustantivo?apoc(n):n;
+  else if(m=w.match(/^([€$]?)(\d[\d.,]*)\s?(%|€|\$|°C?|[a-zA-Z/]{1,5})$/)){const nn=numero(m[2]),u=UN[m[3].toLowerCase()];r=nn&&u?apoc(nn)+' '+u:nn?nn+' '+deletrea(m[3].replace('/','')):null}
+  else if(m=w.match(/^[€$](\d[\d.,]*)$/))r=apoc(numero(m[1])||m[1])+' '+UN[w[0]];
+  else if(/^\d+([/x×]\d+)+$/.test(w))r=w.split(/[/x×]/).map(q=>numero(q)).join(w.includes('/')?' barra ':' por ');
+  else if(m=w.match(/^(\d+)[-–](\d+)$/))r=numero(m[1])+' a '+numero(m[2]);
+  else if(/^[A-ZÑ]{2,5}\d*$/.test(w)&&!/[AEIOU]/.test(w.slice(1,-1)+(w.length>3?w:'')))r=deletrea(w);
+  else if(/^(?=.*\d)(?=.*[A-Za-z])[\w-]+$/.test(w))r=w.split(/(\d+)/).filter(Boolean).map(q=>/\d/.test(q)?numero(q):q.length<3?deletrea(q):q).join(' ');
+  else r=w}
+ return{antes:pre,dice:String(r),despues:post}}
+function frases(texto,{dic={}}={}){const limpio=texto.replace(/\r/g,'').replace(/[*_#`>]/g,'').replace(/\s*[—–]\s+/g,', ').replace(/;/g,',').replace(/\.{3}/g,'…').replace(/([.?!…])(?=[^\s\d.?!…)"»,])/g,'$1 ').trim();
+ const out=[];for(const par of limpio.split(/\n+/)){const ps=par.trim().split(/\s+/).filter(Boolean);let c=[];for(const p of ps){if(/^[.,:?!…]+$/.test(p)&&c.length){c[c.length-1]+=p;continue}c.push(p);if(/[.?!…]["»)]*$/.test(p)&&!/^(Sr|Sra|Dr|Dra|etc|EE|UU|p|ej)\.$/.test(p)){out.push(c);c=[]}}if(c.length){if(!/[.?!…:]$/.test(c[c.length-1]))c[c.length-1]+='.';out.push(c)}}
+ // une frases de una o dos palabras con la siguiente y parte las muy largas por comas
+ const un=[];for(const f of out){const u=un[un.length-1];if(u&&u.corta&&u.length+f.length<26){u.push(...f);u.corta=u.join(' ').length<16}else{f.corta=f.join(' ').length<16;un.push(f)}}
+ const fin=[];for(const f of un){let r=[...f];while(r.join(' ').length>170){let cut=-1,acc=0;for(let i=0;i<r.length-3;i++){acc+=r[i].length+1;if(/[,:]$/.test(r[i])&&acc>50&&acc<165)cut=i}if(cut<0)break;fin.push(r.slice(0,cut+1));r=r.slice(cut+1)}fin.push(r)}
+ return fin.map(f=>f.map((w,i)=>{const ant=f[i-1]||'';return{w,...hablar(w,dic,{antesNumero:/^[¿¡]?[\d.,/]+$/.test(ant),sigueSustantivo:/^[a-záéíóúñ]/.test(f[i+1]||'')&&!/[.,:?!]$/.test(w)&&!/^(y|o|u|e|de|del|a|al|en|por|para|con|sin|que|es|son|se|no|ni|si|te|le|lo|la|me|más|menos|como|cuando|entre|está|ya|puede|vale|tiene|significa)[.,:;?!]?$/.test(f[i+1]||'')})}}))}
+const SES=t=>t.replace(/c(?=[eiéíEIÉÍ])/g,'s').replace(/C(?=[eiéíEIÉÍ])/g,'S').replace(/z/g,'s').replace(/Z/g,'S').replace(/ss+/g,'s');
+const textoVoz=(f,latino)=>{const t=f.map(x=>x.antes+x.dice+x.despues).join(' ').replace(/["«»()]/g,'');return latino?SES(t):t};
+module.exports={frases,textoVoz,entero,numero};
