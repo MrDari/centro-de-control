@@ -57,7 +57,7 @@ Viene **vacía**, lista para tu propio canal: sin ideas, sin guiones y sin cuent
 ## Instalación
 
 ```bash
-git clone https://github.com/TU_USUARIO/centro-de-control.git
+git clone https://github.com/MrDari/centro-de-control.git
 cd centro-de-control
 npm install
 ```
@@ -125,12 +125,12 @@ La guía completa está en [`plantilla/GUIA_GUIONES.md`](plantilla/GUIA_GUIONES.
 Ejemplo de vídeo largo:
 
 ```text
-# 8 núcleos que ganan a 24
-Un procesador de 8 núcleos puede ganarle a uno de 24.
-Y no por poco: en una media de 17 juegos, saca un 25% más de imágenes por segundo.
+# Qué es la memoria RAM
+La memoria RAM es la mesa de trabajo de tu ordenador.
+Ahí deja todo lo que está usando ahora mismo, para tenerlo a mano.
 
-# Qué hace el procesador
-El procesador es el que da las órdenes en tu PC.
+# Por qué se borra al apagar
+La RAM guarda los datos con electricidad.
 …
 ```
 
