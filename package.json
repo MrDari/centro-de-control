@@ -1,0 +1,23 @@
+{
+ "name": "estudio-de-shorts",
+ "version": "1.1.0",
+ "description": "Estudio de escritorio para crear, publicar y medir vídeos de tecnología en 3D (Shorts y vídeos largos) con voz, música y subtítulos, sin depender de tokens.",
+ "main": "main.js",
+ "scripts": {
+  "start": "npm run motor && electron .",
+  "motor": "esbuild motor/pagina.js --bundle --format=esm --minify-syntax --outfile=motor/motor.bundle.js"
+ },
+ "author": "Dariel Echevarria",
+ "license": "MIT",
+ "dependencies": {
+  "mp4-muxer": "^5.2.2",
+  "sherpa-onnx-node": "^2.0.4",
+  "three": "^0.187.0"
+ },
+ "devDependencies": {
+  "electron": "^45.8.2",
+  "esbuild": "^0.28.2"
+ },
+ "productName": "Estudio de Shorts",
+ "private": true
+}
