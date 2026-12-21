@@ -1,0 +1,25 @@
+# Dependencias y compilados
+node_modules/
+motor/motor.bundle.js
+dist/
+out/
+
+# Binarios que cada uno descarga
+*.exe
+*.dll
+ffmpeg*
+
+# Datos personales: nunca al repositorio
+*.env
+.env*
+credenciales*.json
+client_secret*.json
+canal.json
+roadmap.json
+metricas.json
+redes.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
