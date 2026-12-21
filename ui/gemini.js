@@ -1,0 +1,29 @@
+// Miniaturas con Gemini: prepara el encargo, abre Gemini y recoge sola la imagen que se descarga.
+import {P,el,campo,opcion,motor} from './base.js';
+import {titular} from '../motor/miniatura.js';
+import {tarea,estado,buenosInstantes,cargar,di} from './produccion.js';
+const jpg=async(c,q)=>(await new Promise(r=>c.toBlob(r,'image/jpeg',q))).arrayBuffer();
+// recorta al formato del vídeo, pone el titular si toca y no pasa de los 2 MB que admite YouTube
+export async function componer(datos,largo,t){let b;try{b=await createImageBitmap(new Blob([datos]))}catch{throw Error('No puedo leer esa imagen.')}const W=largo?1920:1080,H=largo?1080:1920,c=el('canvas',{width:W,height:H}),g=c.getContext('2d'),e=Math.max(W/b.width,H/b.height),w=b.width*e,h=b.height*e,corte=1-(W*H)/(w*h);g.imageSmoothingQuality='high';g.drawImage(b,(W-w)/2,(H-h)/2,w,h);if(t?.texto){await document.fonts.load('800 80px Poppins');titular(g,W,H,t)}let q=.92,r=await jpg(c,q);while(r.byteLength>19e5&&q>.5)r=await jpg(c,q-=.07);return{img:r,corte,chica:Math.min(b.width/W,b.height/H)<.45}}
+async function referencia(id,v){const largo=v.formato==='largo',W=largo?960:540,H=largo?540:960,c=el('canvas',{width:W*2,height:H*2}),g=c.getContext('2d'),n=v.partes.length,ps=n<4?[0]:[0,1,2,3].map(i=>Math.round(i*(n-1)/3)),fs=[];for(const k of ps){di('Eligiendo fotogramas del vídeo',fs.length/4);for(const t of await buenosInstantes(id,k,n<4?4:1))fs.push((await motor('miniatura',{t,w:W,N:8,texto:''})).img)}for(let i=0;i<4;i++)g.drawImage(await createImageBitmap(new Blob([fs[i%fs.length]])),(i%2)*W,(i>>1)*H,W,H);return jpg(c,.88)}
+export async function conGemini(id,{dialogo,cerrar,D,canal,alUsar,alMotor,alCerrar}){
+ const v=await P('abrir',{id}),largo=v.formato==='largo';if(!v.partes.every(p=>p.lista))throw Error('Ese vídeo aún no tiene vista previa. Créala primero.');
+ const base=await P('geminiEncargo',{id,canal}),ti=el('textarea',{rows:2,maxLength:120,value:v.miniatura?.texto||v.meta.miniatura||''}),en=opcion(base.enfoques[0][0],base.enfoques),qu=opcion('gemini',[['gemini','Gemini, dentro de la imagen'],['app','La aplicación, encima de la imagen']]),tx=el('textarea',{rows:9,className:'encargo',value:''}),av=el('p',{className:'aviso',hidden:true}),es=el('p',{className:'menor','aria-live':'polite'}),ga=el('div',{className:'versiones'});
+ const di2=(t,mal)=>{av.hidden=!t||!mal;es.textContent=mal?'':t||'';if(mal)av.textContent=t};const haz=f=>async()=>{di2('');try{await f()}catch(e){di2(e.message,true)}};
+ const escribe=async()=>{tx.value=(await P('geminiEncargo',{id,canal,titular:ti.value,enfoque:en.value,texto:qu.value})).encargo};ti.onchange=en.onchange=qu.onchange=haz(escribe);await escribe();
+ const url=n=>`app://proyecto/${encodeURIComponent(id)}/miniatura/${n}?v=${Date.now()}`;
+ const usa=async n=>{const m=await P('usarMiniatura',{id,n});await alUsar?.(m);await pinta()};
+ const pinta=async()=>{const l=await P('miniaturas',{id});ga.replaceChildren(...l.map(m=>el('button',{type:'button',className:m.enUso?'en':'','aria-pressed':String(m.enUso),onclick:haz(()=>usa(m.n))},el('img',{src:url(m.n),alt:''}),m.enUso?'En uso':m.n==='app'?'La de la aplicación':'Usar esta')))};
+ // la última que llega se pone sola; las anteriores quedan a un clic
+ const entra=async(datos,nombre)=>{try{const r=await componer(datos,largo,qu.value==='app'?{texto:ti.value.trim(),posicion:'arriba'}:null);const n=await P('guardarMiniatura',{id,img:r.img,nombre});await usa(n);di2(r.corte>.2?`Puesta como miniatura. Gemini no la hizo en ${largo?'horizontal':'vertical'} y la he recortado; si se pierde algo, pídele que la repita en ${largo?'16:9':'9:16'}.`:r.chica?'Puesta como miniatura, pero la imagen es pequeña y puede verse borrosa. Descárgala a tamaño completo en Gemini.':'Puesta como miniatura.')}catch(e){if(nombre)await P('guardarMiniatura',{id,nombre}).catch(()=>{});throw e}};
+ let vivo=true,ocup=false;const mira=setInterval(async()=>{if(ocup||!vivo)return;ocup=true;try{for(const x of await P('geminiNuevas',{id}))if(vivo)await entra(x.datos,x.nombre)}catch(e){di2(e.message,true)}ocup=false},2000);
+ D.addEventListener('close',()=>{vivo=false;clearInterval(mira);D.classList.remove('ancho');alCerrar?.()},{once:true});
+ const b=(t,f,c='')=>el('button',{type:'button',className:c,onclick:haz(f)},t);
+ dialogo(el('h2',{},'Miniatura con Gemini'),el('p',{className:'menor'},v.meta.titulo||id),
+  el('div',{className:'dos'},campo('Titular',ti),el('div',{className:'col'},campo('Enfoque de la imagen',en),campo('Quién escribe el titular',qu))),
+  el('details',{},el('summary',{},'Ver o cambiar el encargo'),tx),
+  el('ol',{className:'pasos'},
+   el('li',{},el('div',{className:'fila0'},b('Copiar encargo y abrir Gemini',async()=>{await P('geminiAbrir',{id,texto:tx.value});di2('Encargo copiado. Esperando la imagen que descargues en Gemini.')}),b('Copiar otra vez',async()=>{await P('copiar',{texto:tx.value});di2('Encargo copiado.')},'texto')),el('p',{className:'menor'},'En Gemini, pega con Ctrl+V y envía.')),
+   el('li',{},el('div',{className:'fila0'},b('Copiar fotogramas del vídeo',async()=>{if(!await P('geminiReferencia',{id})){if(estado.tarea)throw Error(`Espera a que termine: ${estado.tarea.nombre}.`);di2('Preparando los fotogramas.');try{await P('geminiReferencia',{id,img:await tarea('Preparar fotogramas',()=>referencia(id,v))})}finally{await alMotor?.()}}di2('Fotogramas copiados. Pégalos en Gemini con Ctrl+V antes de enviar.')},'sec')),el('p',{className:'menor'},'Opcional. Sirve para que los objetos y los colores se parezcan a los del vídeo.')),
+   el('li',{},'Descarga la imagen en Gemini. Aparece aquí sola y queda puesta como miniatura.',el('div',{className:'fila0'},b('Elegir un archivo',async()=>{const x=await P('geminiElegir');if(x)await entra(x)},'texto'),b('Pegar imagen copiada',async()=>entra(await P('geminiPegar')),'texto')))),
+  av,es,ga,el('div',{},b('Cerrar',async()=>cerrar(),'sec')));D.classList.add('ancho');await pinta()}
