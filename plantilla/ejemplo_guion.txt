@@ -1,0 +1,16 @@
+Pagas 600 megas, pero en el test de velocidad, no pasas de 95.
+Si usas cable, revisa tres cosas: el cable, el puerto, y la configuración.
+Por dentro, el cable lleva 8 hilos, en 4 parejas.
+A 100 megas, solo trabajan 2: la naranja y la verde.
+Para llegar a 1 giga, se necesitan las 4.
+Por eso, si se daña la azul o la marrón, no te quedas sin internet: la conexión suele bajar a 100.
+Y tu computadora sigue diciendo: conectado.
+Pasa cuando una silla aplasta el cable, cuando lo doblas demasiado, o cuando el conector está mal armado.
+¿Cómo saberlo? En Windows, abre Configuración, Red e Internet, Configuración de red avanzada, y Propiedades de hardware y conexión.
+Busca la velocidad de vínculo. Si dice 1000, tienes 1 giga: el cable está bien, y el límite está en otro lado.
+Si dice 100, primero, cambia el cable. Para 1 giga, sirve uno de categoría 5e, o 6.
+Segundo, revisa los puertos, en el router y en la computadora.
+Si uno es 10/100, su máximo es 100, y ningún cable lo va a acelerar. Necesitas un puerto gigabit.
+Tercero, en el adaptador de red, deja la velocidad en negociación automática, no fija en 100.
+Cuando llegues a 1 giga, repite el test: ahora sí, puedes aprovechar lo que pagas.
+Guarda este video, y revisa tu cable hoy.
